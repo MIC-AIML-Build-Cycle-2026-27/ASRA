@@ -1,0 +1,124 @@
+{
+  "paper_id": "paper-scifact-2020",
+  "title": "Fact or Fiction: Verifying Scientific Claims",
+  "metadata": {
+    "year": 2020,
+    "doi": "10.18653/v1/2020.emnlp-main.609",
+    "arxiv_id": "2004.14974",
+    "venue": "EMNLP 2020",
+    "authors": [
+      "David Wadden",
+      "Shanchuan Lin",
+      "Kyle Lo",
+      "Lucy Lu Wang",
+      "Madeleine van Zuylen",
+      "Arman Cohan",
+      "Hannaneh Hajishirzi"
+    ]
+  },
+  "abstract": "We introduce scientific claim verification, a new task to select abstracts from a corpus of scientific literature that either support or refute a given scientific claim, and to identify exact rationale sentences justifying the verdict. We release SciFact, a dataset of 1,409 expert-written scientific claims paired with evidence-annotated abstracts from a corpus of 5,183 biomedical research articles. Unlike Wikipedia fact verification, scientific claim verification requires domain-specific lexical precision and sentence-level rationale grounding across specialized terminology.",
+  "sections": [
+    {
+      "section_id": "sec-1",
+      "heading": "1. Introduction",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-1-1",
+          "text": "Evaluating the veracity of scientific claims against peer-reviewed literature is challenging because specialized biomedical terminology, quantitative thresholds, and hedged experimental findings make surface-level matching unreliable [1].",
+          "inline_citations": ["ref-1"]
+        },
+        {
+          "paragraph_id": "p-1-2",
+          "text": "Prior fact verification benchmarks such as FEVER focus on encyclopedic Wikipedia facts rather than empirical scientific assertions [2]. To bridge this gap, SciFact pairs atomic scientific claims extracted from citation sentences with a background corpus of 5,183 paper abstracts.",
+          "inline_citations": ["ref-2"]
+        }
+      ]
+    },
+    {
+      "section_id": "sec-2",
+      "heading": "2. SciFact Dataset Construction",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-2-1",
+          "text": "Annotators rewrote citation sentences from biomedical papers into standalone atomic claims and constructed negated variants to ensure balanced SUPPORTS and REFUTES examples [3]. Each claim is linked to gold evidence abstracts and minimal sets of rationale sentences within those abstracts.",
+          "inline_citations": ["ref-3"]
+        },
+        {
+          "paragraph_id": "p-2-2",
+          "text": "The corpus contains 5,183 abstracts sourced from S2ORC covering clinical medicine, molecular biology, and public health. If no abstract in the corpus supports or refutes the claim, the gold label is NOT ENOUGH INFO (NEI).",
+          "inline_citations": ["ref-3"]
+        }
+      ]
+    },
+    {
+      "section_id": "sec-3",
+      "heading": "3. VeriSci Baseline Architecture",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-3-1",
+          "text": "Our baseline system VeriSci follows a three-stage pipeline: abstract retrieval, sentence-level rationale selection, and stance label prediction. Abstract retrieval uses TF-IDF cosine similarity to select the top-K candidate abstracts for each claim.",
+          "inline_citations": []
+        },
+        {
+          "paragraph_id": "p-3-2",
+          "text": "Rationale selection scores each sentence independently with RoBERTa-large fine-tuned on SciFact, and label prediction classifies the concatenated claim and selected rationale sentences as SUPPORTS, REFUTES, or NOT ENOUGH INFO using RoBERTa-large pretrained on FEVER [4].",
+          "inline_citations": ["ref-4"]
+        }
+      ]
+    },
+    {
+      "section_id": "sec-4",
+      "heading": "4. Evaluation Metrics and Results",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-4-1",
+          "text": "We evaluate systems along two strict criteria: Sentence-level F1 (requiring both the correct rationale sentence and the correct abstract label) and Abstract-level F1 (requiring the predicted label and at least one gold rationale sentence in the retrieved abstract). VeriSci achieves 46.2 Sentence-level F1 and 52.5 Abstract-level label+rationale F1 on the dev set, still trailing human performance.",
+          "inline_citations": []
+        },
+        {
+          "paragraph_id": "p-4-2",
+          "text": "Error analysis shows that lexical retrieval struggles when claims paraphrase experimental outcomes or use synonyms for gene and drug names, motivating hybrid lexical-plus-dense scientific retrieval and cross-encoder re-ranking.",
+          "inline_citations": ["ref-1"]
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "tbl-1",
+      "caption": "Table 1: SciFact benchmark statistics and VeriSci baseline pipeline overview.",
+      "markdown": "| Component | Details / Metric | Value |\n|---|---|---|\n| Total Claims | Expert-annotated atomic claims | 1,409 |\n| Evidence Corpus | S2ORC biomedical abstracts | 5,183 |\n| Verdict Classes | Ternary claim stance labels | SUPPORTS / REFUTES / NEI |\n| VeriSci Retriever | Sparse lexical candidate selection | TF-IDF Top-3 |\n| VeriSci Reader | Rationale + stance classifier | RoBERTa-large (FEVER transfer) |"
+    }
+  ],
+  "code_snippets": [],
+  "references": [
+    {
+      "ref_id": "ref-1",
+      "raw": "Beltagy et al., SciBERT: A Pretrained Language Model for Scientific Text, EMNLP 2019",
+      "doi": "10.18653/v1/D19-1371",
+      "title": "SciBERT: A Pretrained Language Model for Scientific Text"
+    },
+    {
+      "ref_id": "ref-2",
+      "raw": "Thorne et al., FEVER: a Large-scale Dataset for Fact Extraction and VERification, NAACL 2018",
+      "doi": "10.18653/v1/N18-1074",
+      "title": "FEVER: a Large-scale Dataset for Fact Extraction and VERification"
+    },
+    {
+      "ref_id": "ref-3",
+      "raw": "Lo et al., S2ORC: The Semantic Scholar Open Research Corpus, ACL 2020",
+      "doi": "10.18653/v1/2020.acl-main.447",
+      "title": "S2ORC: The Semantic Scholar Open Research Corpus"
+    },
+    {
+      "ref_id": "ref-4",
+      "raw": "Liu et al., RoBERTa: A Robustly Optimized BERT Pretraining Approach, 2019",
+      "doi": "10.48550/arXiv.1907.11692",
+      "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach"
+    }
+  ]
+}
