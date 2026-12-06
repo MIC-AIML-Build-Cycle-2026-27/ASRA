@@ -246,6 +246,10 @@ Converts a raw PDF in Object Storage into `ParsedPaperDocument` JSON (persisted 
 - **Query Contract (`retrieve`):**
   - Input: `{ "job_id": "job-uuid", "query_text": "...", "top_k": 8, "paper_ids": null, "section_filter": null }`
   - Output: list of `{ "chunk_id", "paper_id", "section_id", "text", "score", "metadata" }`
+- **Week 1 RAG Notes (`Alok`):**
+  - `ChunkRecord.metadata` preserves `section_category`, `chunk_type` (`abstract` | `prose` | `table` | `code`), `paragraph_ids`, and `inline_citations` for downstream claim verification and metadata filtering.
+  - `section_filter` supports `section_id`, `section_category`, or `section_heading` substring (`str | list[str] | null`).
+  - See [`docs/decisions/rag-embeddings-chunking-study.md`](../decisions/rag-embeddings-chunking-study.md) for the Week 1 embedding/chunking evaluation and `pgvector` dimension guidance (`384` vs `768`).
 
 ### 4.4 Agent & Critic Validation Interface (`backend/app/services/agents/` — Amrit)
 - **Critic Report (`CriticReport`):**
@@ -304,6 +308,6 @@ Converts a raw PDF in Object Storage into `ParsedPaperDocument` JSON (persisted 
 - [ ] **Udarsh (`@udarshcodes`)**: Confirm REST paths, SSE vs WebSocket for `/events`, and OpenAPI alignment with FastAPI skeleton.
 - [ ] **Lakshnaa (`@lakshhnaa`)**: Confirm `ParsedPaperDocument` fields (`sections`, `inline_citations`, `tables`, `references`).
 - [ ] **Sanjay (`@DarkMaker24`)**: Confirm `UnifiedPaperMetadata` fields across arXiv / Semantic Scholar / Crossref / OpenAlex.
-- [ ] **Harmeet (`@HarmeetCodes`) & Alok (`@ALOK-SINGH-CHAUHAN`)**: Confirm `ChunkRecord` and retrieval query/hit shapes.
+- [ ] **Harmeet (`@HarmeetCodes`) & Alok (`@ALOK-SINGH-CHAUHAN`)**: Confirm `ChunkRecord` and retrieval query/hit shapes. *(Alok confirmed via Week 1 RAG prototype & study; awaiting Harmeet's `pgvector` dimension lock.)*
 - [ ] **Pranav (`@Pranavcodes24x7`)**: Confirm `SandboxRunRequest` / `SandboxRunResult` and relational DB foreign keys.
 - [ ] **Amrit (`@ojhaamrit098-rgb`)**: Confirm `CriticReport` and claim-evidence linkage fields.
