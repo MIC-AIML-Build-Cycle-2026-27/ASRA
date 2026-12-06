@@ -5,6 +5,8 @@ Project documentation lives here. Keep it short, current and useful to someone j
 | File / folder | Contents |
 |---|---|
 | [`architecture.md`](architecture.md) | System design: components, data flow, key decisions |
+| [`contracts/api-contract.md`](contracts/api-contract.md) | Cross-module REST endpoints & frozen internal JSON contracts |
+| [`contracts/frontend-split.md`](contracts/frontend-split.md) | Non-overlapping frontend ownership & integration boundaries |
 | [`updates/`](updates/) | Weekly updates and review preparation notes |
 
 Add files as the project needs them, for example `setup.md`, `evaluation.md`, `datasets.md` (where data comes from and how to obtain it), or `decisions/` for recording important technical choices.
