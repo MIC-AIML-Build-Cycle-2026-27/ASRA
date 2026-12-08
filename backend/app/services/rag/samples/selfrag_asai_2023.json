@@ -1,0 +1,122 @@
+{
+  "paper_id": "paper-selfrag-2023",
+  "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+  "metadata": {
+    "year": 2023,
+    "doi": "10.48550/arXiv.2310.11511",
+    "arxiv_id": "2310.11511",
+    "venue": "ICLR 2024",
+    "authors": [
+      "Akari Asai",
+      "Zeqiu Wu",
+      "Yizhong Wang",
+      "Avirup Sil",
+      "Hannaneh Hajishirzi"
+    ]
+  },
+  "abstract": "Standard retrieval-augmented generation retrieves a fixed number of passages indiscriminately regardless of whether external evidence is necessary or whether the retrieved passages actually support the generated answer. We introduce Self-Reflective Retrieval-Augmented Generation (Self-RAG), a framework that trains a single arbitrary LM to adaptively retrieve passages on demand and generate reflection tokens to critique both retrieved relevance and output grounding. Across long-tail QA (PopQA), public health claim verification (PubHealth), and long-form biography generation, Self-RAG 7B and 13B outperform ChatGPT and standard RAG-augmented Llama2-Chat.",
+  "sections": [
+    {
+      "section_id": "sec-1",
+      "heading": "1. Introduction",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-1-1",
+          "text": "Conventional RAG pipelines prepend top-K retrieved passages unconditionally before generation [1]. Retrieving irrelevant passages degrades answer quality, increases latency, and still fails to guarantee factual attribution when the generator ignores or contradicts evidence.",
+          "inline_citations": ["ref-1"]
+        },
+        {
+          "paragraph_id": "p-1-2",
+          "text": "Self-RAG addresses these drawbacks by interleaving generation with four specialized reflection token families: Retrieve, ISREL, ISSUP, and ISUSE. This enables dynamic retrieval triggering and fine-grained segment-level self-critique at inference time.",
+          "inline_citations": []
+        }
+      ]
+    },
+    {
+      "section_id": "sec-2",
+      "heading": "2. Reflection Tokens and Critic Training",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-2-1",
+          "text": "The Retrieve token decides at each segment whether external retrieval is needed (Yes, No, or Continue). When retrieval is triggered, the model inspects each candidate passage in parallel and predicts an ISREL (Is Relevant) token distinguishing Relevant from Irrelevant evidence.",
+          "inline_citations": []
+        },
+        {
+          "paragraph_id": "p-2-2",
+          "text": "After drafting a candidate continuation grounded in a relevant passage, the model emits ISSUP (Is Supported: Fully supported, Partially supported, or No support) to verify entailment, followed by ISUSE (Is Useful, scored 1 to 5) to rate overall response utility. A separate GPT-4-distilled Critic model annotates training trajectories so the generator internalizes self-reflection without calling an external critic at inference time [2].",
+          "inline_citations": ["ref-2"]
+        }
+      ]
+    },
+    {
+      "section_id": "sec-3",
+      "heading": "3. Inference and Controllable Decoding",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-3-1",
+          "text": "At test time, Self-RAG performs segment-level beam search weighted by linear combinations of ISREL, ISSUP, and ISUSE token probabilities. Adjusting the retrieval threshold delta lets practitioners trade off retrieval frequency against strict factual precision on domain tasks.",
+          "inline_citations": []
+        },
+        {
+          "paragraph_id": "p-3-2",
+          "text": "For dense retrieval during experiments, Self-RAG pairs the generator with Contriever-MSMARCO [3] over Wikipedia passages and optional web search snippets.",
+          "inline_citations": ["ref-3"]
+        }
+      ]
+    },
+    {
+      "section_id": "sec-4",
+      "heading": "4. Experiments and Results",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-4-1",
+          "text": "On PopQA long-tail entity question answering, Self-RAG 7B achieves 54.9% accuracy and Self-RAG 13B reaches 55.8%, substantially beating standard RAG Llama2-Chat 7B (38.2%) and ChatGPT (29.3%). On PubHealth claim verification, Self-RAG 7B reaches 72.4% accuracy.",
+          "inline_citations": ["ref-4"]
+        },
+        {
+          "paragraph_id": "p-4-2",
+          "text": "On FactScore biography generation, Self-RAG achieves markedly higher citation precision and factual support than Alpaca and ChatGPT, demonstrating that explicit support critique (ISSUP) curbs ungrounded hallucinations.",
+          "inline_citations": []
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "tbl-1",
+      "caption": "Table 1: Reflection token taxonomy used in Self-RAG.",
+      "markdown": "| Reflection Token | Purpose | Output Values |\n|---|---|---|\n| Retrieve | Decides when to invoke retriever | Yes / No / Continue |\n| ISREL | Checks passage relevance to query | Relevant / Irrelevant |\n| ISSUP | Verifies claim entailment by passage | Fully / Partially / No support |\n| ISUSE | Scores overall response utility | 1 / 2 / 3 / 4 / 5 |"
+    }
+  ],
+  "code_snippets": [],
+  "references": [
+    {
+      "ref_id": "ref-1",
+      "raw": "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks, NeurIPS 2020",
+      "doi": "10.48550/arXiv.2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+    },
+    {
+      "ref_id": "ref-2",
+      "raw": "OpenAI, GPT-4 Technical Report, 2023",
+      "doi": "10.48550/arXiv.2303.08774",
+      "title": "GPT-4 Technical Report"
+    },
+    {
+      "ref_id": "ref-3",
+      "raw": "Izacard et al., Unsupervised Dense Information Retrieval with Contrastive Learning (Contriever), TMLR 2022",
+      "doi": "10.48550/arXiv.2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning"
+    },
+    {
+      "ref_id": "ref-4",
+      "raw": "Mallen et al., When Not to Trust Language Models: Investigating Effectiveness of Parametric and Non-Parametric Memories, ACL 2023",
+      "doi": "10.18653/v1/2023.acl-long.546",
+      "title": "When Not to Trust Language Models"
+    }
+  ]
+}

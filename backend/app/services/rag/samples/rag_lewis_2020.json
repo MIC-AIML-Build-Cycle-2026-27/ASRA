@@ -1,0 +1,152 @@
+{
+  "paper_id": "paper-rag-2020",
+  "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+  "metadata": {
+    "year": 2020,
+    "doi": "10.48550/arXiv.2005.11401",
+    "arxiv_id": "2005.11401",
+    "venue": "NeurIPS 2020",
+    "authors": [
+      "Patrick Lewis",
+      "Ethan Perez",
+      "Aleksandra Piktus",
+      "Fabio Petroni",
+      "Vladimir Karpukhin",
+      "Douwe Kiela"
+    ]
+  },
+  "abstract": "Large pre-trained language models store factual knowledge in their parameters, yet their ability to access and precisely manipulate knowledge remains limited. We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) models that combine pre-trained parametric and non-parametric memory for language generation. We compare RAG-Sequence, which conditions on the same retrieved document across the entire generated sequence, and RAG-Token, which can condition on different retrieved passages per generated token. On open-domain question answering, RAG establishes strong results on Natural Questions, TriviaQA, WebQuestions, and CuratedTrec, while generating more specific, diverse, and factual language than parametric-only baselines.",
+  "sections": [
+    {
+      "section_id": "sec-1",
+      "heading": "1. Introduction",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-1-1",
+          "text": "Pre-trained neural language models acquire substantial world knowledge directly from training corpora, acting as implicit parametric knowledge bases [1]. However, parametric-only models cannot easily revise or expand their memory after training, cannot provide direct provenance for generated statements, and are prone to hallucinating plausible-sounding falsehoods.",
+          "inline_citations": ["ref-1"]
+        },
+        {
+          "paragraph_id": "p-1-2",
+          "text": "Hybrid models that pair a parametric sequence-to-sequence generator with a non-parametric dense retrieval index mitigate these limitations [2, 3]. In contrast to REALM and ORQA, which focused on masked language modeling or extractive question answering, RAG applies end-to-end differentiable retrieval-augmented fine-tuning to general seq2seq generation using BART-large.",
+          "inline_citations": ["ref-2", "ref-3"]
+        }
+      ]
+    },
+    {
+      "section_id": "sec-2",
+      "heading": "2. Methods",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-2-1",
+          "text": "RAG combines a Dense Passage Retriever (DPR) query-and-document bi-encoder [4] with a pre-trained BART-large seq2seq generator. Given an input query x, the retriever selects the top-K latent text passages z from a 21M-passage Wikipedia dump indexed with FAISS MIPS using inner product search over 768-dimensional BERT embeddings.",
+          "inline_citations": ["ref-4"]
+        },
+        {
+          "paragraph_id": "p-2-2",
+          "text": "We introduce two probabilistic marginalization formulations. RAG-Sequence marginalizes over the top-K retrieved documents at the sequence level, assuming the same single document z supports every target token y_i. By contrast, RAG-Token marginalizes at each token step i, enabling the generator to draw facts from multiple distinct passages within a single output.",
+          "inline_citations": []
+        },
+        {
+          "paragraph_id": "p-2-3",
+          "text": "During training, we keep the document encoder fixed to avoid costly periodic re-indexing of all 21 million Wikipedia passages, and jointly fine-tune only the query encoder and the BART generator parameters using negative log-likelihood.",
+          "inline_citations": []
+        }
+      ]
+    },
+    {
+      "section_id": "sec-3",
+      "heading": "3. Experiments",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-3-1",
+          "text": "We evaluate RAG across four open-domain QA datasets (Natural Questions, TriviaQA, WebQuestions, CuratedTrec), Jeopardy question generation, MS-MARCO abstractive QA, and FEVER 3-way fact verification (Supports, Refutes, Not Enough Info) [5].",
+          "inline_citations": ["ref-5"]
+        },
+        {
+          "paragraph_id": "p-3-2",
+          "text": "All Wikipedia articles are split into disjoint 100-word chunks, resulting in 21,015,324 passages compressed with an HNSW-FAISS index. At decoding time, RAG-Sequence uses thorough decoding or fast decoding over K=5 or K=10 retrieved passages.",
+          "inline_citations": ["ref-4"]
+        }
+      ]
+    },
+    {
+      "section_id": "sec-4",
+      "heading": "4. Results",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-4-1",
+          "text": "On Natural Questions open-domain QA, RAG-Sequence reaches 44.5 Exact Match (EM) and RAG-Token reaches 44.1 EM, outperforming both closed-book T5-11B (34.5 EM) and the extractive DPR reader (41.5 EM) [4]. On TriviaQA, RAG-Sequence attains 56.8 EM compared to 55.1 EM for RAG-Token.",
+          "inline_citations": ["ref-4"]
+        },
+        {
+          "paragraph_id": "p-4-2",
+          "text": "On FEVER fact verification, RAG achieves 74.5% 3-way accuracy (within 4.3% of complex pipeline systems) without intermediate retrieval supervision. Ablations reveal that replacing dense DPR retrieval with BM25 yields comparable accuracy on FEVER because entity-rich claims benefit from exact lexical term matching, whereas dense retrieval dominates on open-domain QA.",
+          "inline_citations": ["ref-5"]
+        }
+      ]
+    },
+    {
+      "section_id": "sec-5",
+      "heading": "5. Discussion and Limitations",
+      "level": 1,
+      "paragraphs": [
+        {
+          "paragraph_id": "p-5-1",
+          "text": "Non-parametric memory can be hot-swapped at test time without retraining the generator: replacing the 2016 Wikipedia index with a 2018 index updates time-sensitive answers immediately. However, retrieval collapse can occur if the generator learns to ignore retrieved passages on certain tasks.",
+          "inline_citations": []
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "tbl-1",
+      "caption": "Table 1: Open-Domain QA Exact Match (EM) and FEVER 3-way accuracy reported in Lewis et al. (2020).",
+      "markdown": "| Model | Natural Questions (EM) | TriviaQA (EM) | WebQuestions (EM) | FEVER 3-way Acc |\n|---|---|---|---|---|\n| T5-11B (Closed-book) | 34.5 | - | 37.4 | - |\n| DPR (Extractive) | 41.5 | 56.8 | 41.1 | - |\n| RAG-Token | 44.1 | 55.1 | 45.5 | 74.5 |\n| RAG-Sequence | 44.5 | 56.8 | 45.2 | - |"
+    }
+  ],
+  "code_snippets": [
+    {
+      "snippet_id": "code-1",
+      "language": "python",
+      "content": "# RAG-Sequence log-probability marginalization over top-k passages\nimport torch\nseq_log_probs = passage_log_probs + generator_seq_log_probs\nmarginal_log_prob = torch.logsumexp(seq_log_probs, dim=1)"
+    }
+  ],
+  "references": [
+    {
+      "ref_id": "ref-1",
+      "raw": "Petroni et al., Language Models as Knowledge Bases?, EMNLP 2019",
+      "doi": "10.18653/v1/D19-1250",
+      "title": "Language Models as Knowledge Bases?"
+    },
+    {
+      "ref_id": "ref-2",
+      "raw": "Guu et al., REALM: Retrieval-Augmented Language Model Pre-Training, ICML 2020",
+      "doi": "10.48550/arXiv.2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training"
+    },
+    {
+      "ref_id": "ref-3",
+      "raw": "Lee et al., Latent Retrieval for Weakly Supervised Open Domain Question Answering, ACL 2019",
+      "doi": "10.18653/v1/P19-1612",
+      "title": "Latent Retrieval for Weakly Supervised Open Domain Question Answering"
+    },
+    {
+      "ref_id": "ref-4",
+      "raw": "Karpukhin et al., Dense Passage Retrieval for Open-Domain Question Answering, EMNLP 2020",
+      "doi": "10.18653/v1/2020.emnlp-main.550",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering"
+    },
+    {
+      "ref_id": "ref-5",
+      "raw": "Thorne et al., FEVER: a Large-scale Dataset for Fact Extraction and VERification, NAACL 2018",
+      "doi": "10.18653/v1/N18-1074",
+      "title": "FEVER: a Large-scale Dataset for Fact Extraction and VERification"
+    }
+  ]
+}
