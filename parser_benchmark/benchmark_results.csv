@@ -1,0 +1,10 @@
+Paper,Parser,Pages,Time_seconds,Tables,References,Inline_citations
+sample.pdf,PyMuPDF,15,18.708,4,Not tested,Not tested
+sample.pdf,Docling,15,147.815,4,Not tested,Not tested
+sample.pdf,GROBID,15,6.221,4,41,58
+bert.pdf,PyMuPDF,16,19.702,7,Not tested,Not tested
+bert.pdf,Docling,16,89.09,8,Not tested,Not tested
+bert.pdf,GROBID,16,18.939,4,58,93
+resnet.pdf,PyMuPDF,12,18.134,14,Not tested,Not tested
+resnet.pdf,Docling,12,100.982,15,Not tested,Not tested
+resnet.pdf,GROBID,12,12.799,9,50,158
