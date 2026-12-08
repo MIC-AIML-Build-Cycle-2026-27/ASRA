@@ -1,0 +1,146 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ParsedPaperDocument",
+  "description": "Structured research paper representation for ASRA",
+  "type": "object",
+  "required": [
+    "paper_id",
+    "title",
+    "abstract",
+    "sections",
+    "tables",
+    "code_snippets",
+    "references"
+  ],
+  "properties": {
+    "paper_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "abstract": {
+      "type": ["string", "null"]
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "section_id",
+          "heading",
+          "level",
+          "paragraphs"
+        ],
+        "properties": {
+          "section_id": {
+            "type": "string"
+          },
+          "heading": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "paragraph_id",
+                "text",
+                "inline_citations"
+              ],
+              "properties": {
+                "paragraph_id": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "inline_citations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "table_id",
+          "caption",
+          "markdown"
+        ],
+        "properties": {
+          "table_id": {
+            "type": "string"
+          },
+          "caption": {
+            "type": ["string", "null"]
+          },
+          "markdown": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "code_snippets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "snippet_id",
+          "language",
+          "content"
+        ],
+        "properties": {
+          "snippet_id": {
+            "type": "string"
+          },
+          "language": {
+            "type": ["string", "null"]
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ref_id",
+          "raw",
+          "doi",
+          "title"
+        ],
+        "properties": {
+          "ref_id": {
+            "type": "string"
+          },
+          "raw": {
+            "type": "string"
+          },
+          "doi": {
+            "type": ["string", "null"]
+          },
+          "title": {
+            "type": ["string", "null"]
+          }
+        }
+      }
+    }
+  }
+}
