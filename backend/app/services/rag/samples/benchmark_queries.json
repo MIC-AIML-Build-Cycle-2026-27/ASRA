@@ -1,0 +1,86 @@
+[
+  {
+    "query_id": "q-1",
+    "query_text": "What is the difference between RAG-Sequence and RAG-Token marginalization?",
+    "expected_paper_id": "paper-rag-2020",
+    "expected_section_ids": ["sec-2", "abstract"],
+    "section_filter": null
+  },
+  {
+    "query_id": "q-2",
+    "query_text": "Why is the document encoder kept fixed during RAG fine-tuning?",
+    "expected_paper_id": "paper-rag-2020",
+    "expected_section_ids": ["sec-2"],
+    "section_filter": "methods"
+  },
+  {
+    "query_id": "q-3",
+    "query_text": "How many Wikipedia passages are indexed in FAISS MIPS for Lewis et al. RAG?",
+    "expected_paper_id": "paper-rag-2020",
+    "expected_section_ids": ["sec-2", "sec-3"],
+    "section_filter": null
+  },
+  {
+    "query_id": "q-4",
+    "query_text": "Compare Exact Match scores of RAG-Sequence and T5-11B on Natural Questions",
+    "expected_paper_id": "paper-rag-2020",
+    "expected_section_ids": ["sec-4", "tbl-1"],
+    "section_filter": null
+  },
+  {
+    "query_id": "q-5",
+    "query_text": "Why did BM25 match dense DPR retrieval on the FEVER fact verification task?",
+    "expected_paper_id": "paper-rag-2020",
+    "expected_section_ids": ["sec-4"],
+    "section_filter": null
+  },
+  {
+    "query_id": "q-6",
+    "query_text": "How many claims and biomedical abstracts are in the SciFact dataset?",
+    "expected_paper_id": "paper-scifact-2020",
+    "expected_section_ids": ["abstract", "sec-1", "sec-2", "tbl-1"],
+    "section_filter": null
+  },
+  {
+    "query_id": "q-7",
+    "query_text": "What three stages make up the VeriSci baseline pipeline for scientific claim checking?",
+    "expected_paper_id": "paper-scifact-2020",
+    "expected_section_ids": ["sec-3", "tbl-1"],
+    "section_filter": null
+  },
+  {
+    "query_id": "q-8",
+    "query_text": "What sentence-level and abstract-level F1 scores does VeriSci reach on SciFact dev?",
+    "expected_paper_id": "paper-scifact-2020",
+    "expected_section_ids": ["sec-4"],
+    "section_filter": "results"
+  },
+  {
+    "query_id": "q-9",
+    "query_text": "What bottleneck motivates hybrid lexical and dense retrieval on biomedical claims?",
+    "expected_paper_id": "paper-scifact-2020",
+    "expected_section_ids": ["sec-4"],
+    "section_filter": null
+  },
+  {
+    "query_id": "q-10",
+    "query_text": "Which reflection tokens does Self-RAG use to critique relevance and factual support?",
+    "expected_paper_id": "paper-selfrag-2023",
+    "expected_section_ids": ["sec-1", "sec-2", "tbl-1"],
+    "section_filter": null
+  },
+  {
+    "query_id": "q-11",
+    "query_text": "How does Self-RAG perform segment-level beam search with threshold delta at inference time?",
+    "expected_paper_id": "paper-selfrag-2023",
+    "expected_section_ids": ["sec-3"],
+    "section_filter": null
+  },
+  {
+    "query_id": "q-12",
+    "query_text": "What accuracy does Self-RAG 7B achieve on PopQA long-tail QA and PubHealth?",
+    "expected_paper_id": "paper-selfrag-2023",
+    "expected_section_ids": ["sec-4"],
+    "section_filter": null
+  }
+]
