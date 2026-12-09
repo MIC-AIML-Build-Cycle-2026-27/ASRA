@@ -3,7 +3,7 @@
 **Project:** Autonomous Scientific Research Agent (ASRA)  
 **Document:** LLM Comparison, Agent Framework, State Graph, Tool Definitions and Prompt Templates  
 **Status:** Week 1 Design Proposal  
-**Date:** 9 December 2026  
+**Date:** 9 December 2026
 
 ---
 
@@ -41,21 +41,21 @@ The integration should be configurable so that different candidate models can be
 The following models will be evaluated:
 
 1. Qwen 3.5 9B
-2. Qwen 3.5 4B
+2. Qwen 3 8B
 3. Llama 3 8B
 
 The objective is to identify the model most suitable for ASRA's research-oriented tasks.
 
-| Evaluation factor | Qwen 3.5 9B | Qwen 3.5 4B | Llama 3 8B |
+| Evaluation factor | Qwen 3.5 9B | Qwen 3 8B | Llama 3 8B |
 |---|---|---|---|
-| Model size | 9 billion parameters | 4 billion parameters | 8 billion parameters |
-| Model capacity | Higher parameter capacity among these candidates | Smaller model with lower parameter capacity | Intermediate parameter count |
-| Research analysis | Candidate for complex paper analysis and multi-step reasoning | Candidate for simpler analysis and structured extraction | Candidate for general research analysis |
+| Model size | 9 billion parameters | 8 billion parameters | 8 billion parameters |
+| Model capacity | Slightly higher parameter capacity among these candidates | Comparable 8B-class capacity | Comparable 8B-class capacity |
+| Research analysis | Candidate for complex paper analysis and multi-step reasoning | Candidate for structured research analysis and multi-step reasoning | Candidate for general research analysis |
 | Structured output | Requires schema-compliance testing | Requires schema-compliance testing | Requires schema-compliance testing |
 | Citation handling | Requires evidence-grounding and citation testing | Requires evidence-grounding and citation testing | Requires evidence-grounding and citation testing |
-| Execution efficiency | Expected to require more resources than the 4B model under comparable configurations | Expected to be lighter under comparable configurations | Must be measured against both Qwen candidates |
+| Execution efficiency | Expected to require slightly more resources than the 8B models under comparable configurations | Comparable resource profile to other 8B-class models; must be measured | Must be measured against both Qwen candidates |
 | Context handling | Verify supported context configuration for the exact Ollama tag | Verify supported context configuration for the exact Ollama tag | Verify supported context configuration for the exact Ollama tag |
-| Main evaluation focus | Research reasoning, analysis quality and reliability | Efficiency and adequacy for ASRA tasks | General reasoning, consistency and reliability |
+| Main evaluation focus | Research reasoning, analysis quality and reliability | Reasoning capability, structured output and efficiency | General reasoning, consistency and reliability |
 
 *Note: Model capabilities, context limits, quantization, memory requirements and performance depend on the exact model tag and runtime configuration. Parameter count alone does not establish task quality. The comparison describes evaluation expectations, not measured benchmark results.*
 
@@ -94,8 +94,8 @@ Where possible, all models should receive the same prompts, retrieved evidence, 
 All three models are viable candidates for evaluation, but their suitability cannot be established reliably from parameter count or general model descriptions alone.
 
 - **Qwen 3.5 9B:** Higher-capacity candidate for research analysis and multi-step reasoning.
-- **Qwen 3.5 4B:** Smaller candidate whose efficiency and output quality should be evaluated against ASRA's requirements.
-- **Llama 3 8B:** Alternative general-purpose candidate for comparison.
+- **Qwen 3 8B:** Alternative 8B-class candidate from the Qwen family whose reasoning quality and efficiency should be evaluated against ASRA's requirements.
+- **Llama 3 8B:** Alternative general-purpose 8B candidate for comparison.
 
 **Final model selection is deferred until project-specific testing is completed.**
 
@@ -881,7 +881,7 @@ Documentation and implementation should remain separate.
 | Item | Current decision or status |
 |---|---|
 | LLM runtime | Ollama selected |
-| Candidate models | Qwen 3.5 9B, Qwen 3.5 4B and Llama 3 8B |
+| Candidate models | Qwen 3.5 9B, Qwen 3 8B and Llama 3 8B |
 | Final LLM | Deferred until ASRA-specific testing |
 | Agent framework | LangGraph selected |
 | Workflow structure | Research analysis, gap detection, hypothesis generation and two-stage Critic validation |
@@ -911,7 +911,7 @@ Documentation and implementation should remain separate.
 
 LangGraph is selected as the orchestration framework for ASRA because its stateful graph architecture supports the project's multi-stage research workflow, conditional validation and controlled revision loops.
 
-Ollama is selected as the LLM runtime. Qwen 3.5 9B, Qwen 3.5 4B and Llama 3 8B will remain candidate models until they have been evaluated against the same ASRA-specific tasks.
+Ollama is selected as the LLM runtime. Qwen 3.5 9B, Qwen 3 8B and Llama 3 8B will remain candidate models until they have been evaluated against the same ASRA-specific tasks.
 
 The proposed state graph, tools and prompts establish the initial design for the Agents & Critic subsystem. The workflow maintains the independent Critic service boundary and communicates with the Experiment Service rather than bypassing the existing architecture.
 
