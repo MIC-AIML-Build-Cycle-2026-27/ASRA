@@ -195,7 +195,7 @@ flowchart TD
     B --> C[Retrieve Relevant Papers and Evidence]
     C --> D[Analyze Research Evidence]
     D --> E[Identify Research Gaps]
-    E --> F[Generate Hypothesis]
+    E --> F[Generate Hypothesis and Propose Experiment]
     F --> G[Critic Stage 1: Validate Hypothesis]
     G --> H{Stage 1 Verdict}
     H -->|Revise| I[Apply Revision Feedback]
@@ -209,7 +209,8 @@ flowchart TD
     O --> P[Critic Stage 2: Validate Results]
     P --> Q{Stage 2 Verdict}
     Q -->|Revise| R[Revise Experiment or Analysis]
-    R --> J
+    R -->|Change experiment| J
+    R -->|Revise interpretation| O
     Q -->|Accept| S[Generate Final Research Artifacts]
     S --> T([End])
 ```
@@ -224,10 +225,10 @@ The diagram describes the proposed orchestration flow. Actual service calls and 
 | `retrieve_evidence` | Retrieves relevant papers and evidence through the existing RAG and research services. |
 | `analyze_research` | Analyzes retrieved material and identifies important findings. |
 | `detect_research_gaps` | Identifies gaps, limitations and unanswered questions in the available research. |
-| `generate_hypothesis` | Generates a research hypothesis based on the identified evidence and gaps. |
-| `critic_stage_1` | Invokes the independent Critic component to evaluate the hypothesis and its supporting evidence. |
-| `revise_hypothesis` | Applies Stage 1 feedback and updates the analysis or hypothesis. |
-| `plan_experiment` | Develops an experiment plan, including relevant datasets, baselines and evaluation metrics. |
+| `generate_hypothesis` | Generates a research hypothesis and proposes an experiment to test it. |
+| `critic_stage_1` | Invokes the independent Critic component to evaluate the hypothesis, its supporting evidence and the proposed experiment. |
+| `revise_hypothesis` | Applies Stage 1 feedback to the analysis, hypothesis or experiment proposal. |
+| `plan_experiment` | Develops the accepted proposal into an execution plan with datasets, baselines and evaluation metrics. |
 | `request_experiment` | Submits an approved experiment request through the Experiment Service. |
 | `retrieve_experiment_result` | Retrieves execution status, results and artifacts through the Experiment Service. |
 | `analyze_results` | Interprets experiment outputs in relation to the hypothesis. |
@@ -241,13 +242,13 @@ The graph uses conditional transitions based on the Critic verdict.
 
 **Stage 1: Hypothesis validation**
 
-- `accept`: Proceed to experiment planning.
-- `revise`: Return to hypothesis generation with specific revision instructions.
+- `accept`: Develop the accepted experiment proposal into an execution plan.
+- `revise`: Return to hypothesis and experiment proposal generation with specific revision instructions.
 
 **Stage 2: Experiment result validation**
 
 - `accept`: Proceed to final report generation.
-- `revise`: Return to the appropriate experiment planning or analysis stage.
+- `revise`: Use the Critic's feedback to choose a route. If the experiment must change, return to planning and submit a new run. If only the interpretation needs revision, return to result analysis with the existing experiment ID and result.
 
 The Critic verdict must use the agreed values `accept` or `revise`.
 
@@ -285,6 +286,7 @@ class ASRAState(TypedDict, total=False):
     revision_count: int
 
     # Experiment planning and execution
+    experiment_proposal: dict[str, Any]
     experiment_plan: dict[str, Any]
     experiment_request: dict[str, Any]
     experiment_id: str
@@ -620,7 +622,7 @@ Tasks:
 3. Identify research gaps, limitations and unanswered questions.
 4. Develop claims supported by the supplied evidence.
 5. Formulate a clear and testable hypothesis.
-6. Suggest an experiment that could help evaluate the hypothesis.
+6. Populate `experiment_proposal` with a preliminary experiment, the observation it would measure and how that observation would test the hypothesis.
 
 Requirements:
 
@@ -639,8 +641,8 @@ Return the result in the required structured output format.
 ```text
 You are the ASRA Stage 1 Critic.
 
-Your task is to evaluate the proposed research hypothesis and
-the evidence supporting it before experiment execution.
+Your task is to evaluate the proposed research hypothesis, its supporting
+evidence and the preliminary experiment before execution planning.
 
 Research Question:
 {research_question}
@@ -656,6 +658,9 @@ Claims:
 
 Hypothesis:
 {hypothesis}
+
+Proposed Experiment:
+{experiment_proposal}
 
 Retrieved Evidence:
 {retrieved_evidence}
@@ -729,6 +734,8 @@ Return:
 - revision_instructions: specific actions required for revision
 
 Do not treat failed or incomplete execution as a successful result.
+When requesting a revision, specify whether the experiment needs to change
+or the existing result needs a revised interpretation.
 Do not invent experimental observations.
 Do not claim that the hypothesis is proven when the result
 only provides limited supporting evidence.
