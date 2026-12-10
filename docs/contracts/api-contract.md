@@ -309,5 +309,5 @@ Converts a raw PDF in Object Storage into `ParsedPaperDocument` JSON (persisted 
 - [ ] **Lakshnaa (`@lakshhnaa`)**: Confirm `ParsedPaperDocument` fields (`sections`, `inline_citations`, `tables`, `references`).
 - [ ] **Sanjay (`@DarkMaker24`)**: Confirm `UnifiedPaperMetadata` fields across arXiv / Semantic Scholar / Crossref / OpenAlex.
 - [ ] **Harmeet (`@HarmeetCodes`) & Alok (`@ALOK-SINGH-CHAUHAN`)**: Confirm `ChunkRecord` and retrieval query/hit shapes. *(Alok confirmed via Week 1 RAG prototype & study; awaiting Harmeet's `pgvector` dimension lock.)*
-- [ ] **Pranav (`@Pranavcodes24x7`)**: Confirm `SandboxRunRequest` / `SandboxRunResult` and relational DB foreign keys.
+- [x] **Pranav (`@Pranavcodes24x7`)**: Confirm `SandboxRunRequest` / `SandboxRunResult` and relational DB foreign keys. *(Confirmed: isolation pattern in [`sandbox-docker-patterns.md`](../decisions/sandbox-docker-patterns.md), FKs in [`db-schema.md`](db-schema.md). Proposed optional additions — `cpu_limit`, result `status`/`error_message` — listed there for group approval, not yet applied.)*
 - [ ] **Amrit (`@ojhaamrit098-rgb`)**: Confirm `CriticReport` and claim-evidence linkage fields.

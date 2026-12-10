@@ -209,6 +209,8 @@ Final completion deadline: **30 January 2027**
 - [`docs/architecture.md`](docs/architecture.md): system design
 - [`docs/contracts/api-contract.md`](docs/contracts/api-contract.md): cross-module API contract & frozen schemas
 - [`docs/contracts/frontend-split.md`](docs/contracts/frontend-split.md): frontend ownership split
+- [`docs/contracts/db-schema.md`](docs/contracts/db-schema.md): relational DB schema (Week 1 draft)
+- [`docs/decisions/sandbox-docker-patterns.md`](docs/decisions/sandbox-docker-patterns.md): Docker sandbox isolation pattern
 - [`docs/updates/`](docs/updates/): weekly updates
 - [Build Cycle Handbook](https://github.com/MIC-AIML-Build-Cycle-2026-27/build-cycle-handbook): department-wide guidelines
 
