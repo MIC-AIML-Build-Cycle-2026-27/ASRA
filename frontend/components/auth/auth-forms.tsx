@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Field, PasswordField, SubmitButton } from "./fields";
 
@@ -37,12 +38,17 @@ function useAuthForm(
 const value = (data: FormData, key: string) => String(data.get(key) ?? "");
 
 export function LoginForm() {
-  const { errors, onSubmit } = useAuthForm((data) => {
-    const found: Errors = {};
-    if (!EMAIL_PATTERN.test(value(data, "email").trim())) found.email = "Enter a valid email address.";
-    if (!value(data, "password")) found.password = "Enter your password.";
-    return found;
-  });
+  const router = useRouter();
+  const { errors, onSubmit } = useAuthForm(
+    (data) => {
+      const found: Errors = {};
+      if (!EMAIL_PATTERN.test(value(data, "email").trim())) found.email = "Enter a valid email address.";
+      if (!value(data, "password")) found.password = "Enter your password.";
+      return found;
+    },
+    // No auth yet: a valid form just opens the chat preview.
+    () => router.push("/chat"),
+  );
 
   return (
     <form onSubmit={onSubmit} className="space-y-3" noValidate>

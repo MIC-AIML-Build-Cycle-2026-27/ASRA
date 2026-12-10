@@ -23,7 +23,34 @@
   --on-accent: #ffffff;
   --danger: #c10007;
   --success: #008236;
+  --solid: #070707;
+  --on-solid: #ffffff;
   color-scheme: light;
+}
+
+/* Dark theme, for the chat only. The chat layout sets data-theme on its own wrapper. */
+[data-theme="dark"] {
+  --paper: #0c0c0d;
+  --mist: #080809;
+  --surface: #111113;
+  --ink: #f4f4f5;
+  --body: #c8ccd4;
+  --graphite: #8e95a3;
+  --faint: #5d6471;
+  --rule: #26262a;
+  --accent: #f4f4f5;
+  --accent-strong: #d9dade;
+  --accent-soft: #18181b;
+  --on-accent: #0c0c0d;
+  --danger: #ff6b6b;
+  --success: #4ade80;
+  --solid: #f4f4f5;
+  --on-solid: #0c0c0d;
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .wordmark-img {
+  filter: invert(1);
 }
 
 @theme inline {
@@ -42,6 +69,8 @@
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
+  --color-solid: var(--solid);
+  --color-on-solid: var(--on-solid);
   --color-danger: var(--danger);
   --color-success: var(--success);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -85,11 +114,48 @@ body {
   }
 }
 
+/* The rotating headline swaps phrases with a short blur-and-rise. */
+.swap {
+  animation: swap 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+    filter: blur(8px);
+  }
+}
+
+/* For inputs whose container already shows the focus state. */
+.no-ring:focus-visible {
+  outline: none;
+}
+
+/* Menus and dialogs open from where they were triggered. */
+.pop {
+  animation: pop 0.16s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .rise {
+  .rise,
+  .pop,
+  .swap {
     animation: none;
   }
 }
