@@ -20,7 +20,7 @@ export function Wordmark({ href = "/", inverted = false }: { href?: string; inve
         width={2172}
         height={724}
         priority
-        className={`absolute max-w-none ${inverted ? "invert" : ""}`}
+        className={`wordmark-img absolute max-w-none ${inverted ? "invert" : ""}`}
         style={{ width: "138%", left: "-19%", top: "-46.8%" }}
       />
     </Link>
