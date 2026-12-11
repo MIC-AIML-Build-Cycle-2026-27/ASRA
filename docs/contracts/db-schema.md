@@ -44,7 +44,7 @@ erDiagram
 | 7 | `claim_evidence` | evidence passage | §3.6 `claims[].evidence[]` | → `claim_verifications`, → `papers` |
 | 8 | `critic_reports` | Critic verdict per stage/iteration | §4.4 `CriticReport` | unique (`job_id`, `stage`, `iteration`) |
 | 9 | `sandbox_runs` | Docker sandbox execution | §4.5 `SandboxRunRequest` + `SandboxRunResult` | `job_id` → `research_jobs` (cascade) |
-| 10 | `artifacts` | downloadable file | §3.6 `artifacts[]`, §3.7 download | → `research_jobs`, → `sandbox_runs` (set null) |
+| 10 | `artifacts` | downloadable file | §3.6 `artifacts[]`, §3.7 download | → `research_jobs`, optional run belonging to the same job (cleared on run deletion) |
 
 ## 3. Design decisions
 
@@ -53,22 +53,23 @@ erDiagram
 | `users` is a **profile table keyed to `auth.users(id)`** | Supabase Auth owns credentials. We never store passwords. Deleting the auth user cascades to all of their jobs. |
 | **Papers are global and de-duplicated** (unique on `lower(doi)` and on `arxiv_id`) | The same paper shows up across many jobs (the reason for `job_papers`). This way we download and parse it once. |
 | `parse_status` lives on `papers`, not `job_papers` | Parsing is a property of the PDF, not of the job. §3.5 reads it by joining through `job_papers`. |
-| Uploads are `papers` with `source = 'upload'` | `paper_upload_id` in §3.7 is simply `papers.id`, so `uploaded_paper_ids` in §3.2 becomes `job_papers` rows with no extra table. |
+| Uploads are `papers` with `source = 'upload'` | The upload handler sets `uploaded_by` from the authenticated user. When a job references `paper_upload_id`, the gateway checks ownership before linking the upload. Account deletion clears `uploaded_by`. Rows with a cleared owner are ineligible for new jobs. Discovery reuse applies to public source papers. |
 | `claims.verification_status` holds the **latest** verdict; `claim_verifications` holds the **history** | The report reads one row per claim. The Critic loop can re-verify without losing earlier attempts. |
 | Evidence hangs off a **verification**, not the claim | Each attempt keeps the exact passages it relied on, which is what makes the report traceable. |
 | `chunk_id` is plain `text` with **no foreign key** | Chunks live in the vector DB (choice in #11). The relational schema works with either pgvector or Qdrant. If pgvector is chosen, a `chunks` table can be added later without changing anything here. |
 | `sandbox_runs.id` **is** the contract's `run_id` | One row covers both the request (limits, entrypoint) and the result (exit code, metrics). Full stdout/stderr go to the `sandbox-artifacts` bucket; the table keeps short tails for the UI. |
 | Enums mirror contract values | Out-of-contract states (e.g. a misspelled job status) are rejected at the DB level. New values can be added with `ALTER TYPE … ADD VALUE` after telling the group. |
-| CHECK constraints for invariants | Failed jobs must have an `error_message`. A `revise` verdict must have instructions. `timed_out` implies status `timed_out`. Uploads must have an uploader. |
+| CHECK constraints for invariants | Failed jobs must have an `error_message`. A `revise` verdict must have instructions. `timed_out` implies status `timed_out`. |
 
 ## 4. Validation
 
 The DDL was run on PostgreSQL 16 (with a stub `auth.users` table standing in for Supabase) and smoke-tested:
 
 - One valid row was inserted into every table.
-- 6 invalid rows were each rejected: a duplicate DOI in different case, a failed job with no error, a `revise` verdict with no instructions, an inconsistent `timed_out`, an upload with no uploader, and a `pending` verdict in history.
+- The original smoke test rejected a duplicate DOI in different case, a failed job with no error, a `revise` verdict with no instructions, an inconsistent `timed_out`, and a `pending` verdict in history.
 - The `updated_at` trigger fires on update.
-- Deleting the auth user cascades jobs, claims, evidence, runs and artifacts, while the shared `papers` rows are kept.
+- Deleting the auth user cascades jobs, claims, evidence, runs and artifacts. Paper rows are kept and their uploader reference is cleared. Cleanup of private objects in storage belongs to the account deletion workflow.
+- A PostgreSQL 16 regression check verified that account deletion succeeds when the user has an upload linked to a job, a cross-job artifact reference is rejected, and deleting a run clears the artifact's run reference while keeping the artifact with its job.
 
 ## 5. Open questions (for sign-off)
 

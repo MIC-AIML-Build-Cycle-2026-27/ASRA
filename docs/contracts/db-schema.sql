@@ -116,9 +116,7 @@ CREATE TABLE papers (
     parse_error       text,
     uploaded_by       uuid REFERENCES users (id) ON DELETE SET NULL,
     created_at        timestamptz NOT NULL DEFAULT now(),
-    updated_at        timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT uploads_have_uploader
-        CHECK (source <> 'upload' OR uploaded_by IS NOT NULL)
+    updated_at        timestamptz NOT NULL DEFAULT now()
 );
 -- DOIs are case-insensitive; unique indexes allow many NULLs.
 CREATE UNIQUE INDEX papers_doi_uidx      ON papers (lower(doi)) WHERE doi IS NOT NULL;
@@ -234,6 +232,7 @@ CREATE TABLE sandbox_runs (
     created_at         timestamptz NOT NULL DEFAULT now(),
     started_at         timestamptz,
     finished_at        timestamptz,
+    UNIQUE (job_id, id),
     CONSTRAINT finished_after_started
         CHECK (finished_at IS NULL OR started_at IS NULL OR finished_at >= started_at),
     CONSTRAINT timed_out_status
@@ -248,7 +247,7 @@ CREATE INDEX sandbox_runs_active_idx ON sandbox_runs (status) WHERE status IN ('
 CREATE TABLE artifacts (
     id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     job_id          uuid NOT NULL REFERENCES research_jobs (id) ON DELETE CASCADE,
-    sandbox_run_id  uuid REFERENCES sandbox_runs (id) ON DELETE SET NULL,
+    sandbox_run_id  uuid,
     kind            artifact_kind NOT NULL,
     filename        text NOT NULL,
     storage_bucket  text NOT NULL CHECK (storage_bucket IN ('sandbox-artifacts', 'final-reports')),
@@ -256,7 +255,9 @@ CREATE TABLE artifacts (
     content_type    text,
     size_bytes      bigint CHECK (size_bytes >= 0),
     created_at      timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (storage_bucket, storage_path)
+    UNIQUE (storage_bucket, storage_path),
+    FOREIGN KEY (job_id, sandbox_run_id) REFERENCES sandbox_runs (job_id, id)
+        ON DELETE SET NULL (sandbox_run_id)
 );
 CREATE INDEX artifacts_job_idx ON artifacts (job_id);
 
