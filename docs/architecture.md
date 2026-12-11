@@ -70,6 +70,8 @@ flowchart TD
 
 - Cross-module REST & internal subsystem schemas: [`docs/contracts/api-contract.md`](contracts/api-contract.md)
 - Frontend ownership split & handoff boundaries: [`docs/contracts/frontend-split.md`](contracts/frontend-split.md)
+- Relational DB schema & ER diagram: [`docs/contracts/db-schema.md`](contracts/db-schema.md)
+- Experiment sandbox isolation pattern: [`docs/decisions/sandbox-docker-patterns.md`](decisions/sandbox-docker-patterns.md)
 
 ## Open questions
 
