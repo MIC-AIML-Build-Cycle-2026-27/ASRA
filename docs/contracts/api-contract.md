@@ -195,6 +195,10 @@ Normalises results from Semantic Scholar, arXiv, Crossref, and OpenAlex into `Un
 }
 ```
 
+The [Week 1 discovery benchmark](../decisions/academic-api-benchmark.md) found uneven
+coverage for venue, abstracts, PDF links, code links and citation counts. The decision
+note records proposed nullable fields for team review.
+
 ### 4.2 Document Parsing Module (`backend/app/services/analysis/` — Lakshnaa)
 Converts a raw PDF in Object Storage into `ParsedPaperDocument` JSON (persisted in `parsed-json` bucket):
 ```json

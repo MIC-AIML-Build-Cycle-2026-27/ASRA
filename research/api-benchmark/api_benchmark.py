@@ -201,6 +201,8 @@ def main():
     ap.add_argument("--out", default=str(Path(__file__).parent / "results" / "benchmark_raw.csv"))
     ap.add_argument("--semantic-scholar", action="store_true", help="also test Semantic Scholar (needs a real key)")
     args = ap.parse_args()
+    if args.repeats < 1:
+        ap.error("--repeats must be at least 1")
     names = DEFAULT_SERVICES + (["semantic_scholar"] if args.semantic_scholar else [])
     check_keys(names)
 
@@ -216,9 +218,10 @@ def main():
                     status = r.status_code
                     hdrs = {k: v for k, v in r.headers.items()
                             if "ratelimit" in k.lower() or "rate-limit" in k.lower() or k.lower() == "retry-after"}
-                    note = "" if r.ok else r.text[:80].replace("\n", " ")
+                    note = "" if r.ok else f"HTTP {status}"
                 except Exception as exc:  # timeout, bad XML, network error
-                    status, f, matched, hdrs, note = type(exc).__name__, empty(), False, {}, str(exc)[:80]
+                    status = type(exc).__name__
+                    f, matched, hdrs, note = empty(), False, {}, status
                 secs = round(time.perf_counter() - t0, 3)
                 rows.append({"api": name, "paper": aid, "repeat": rep, "status": status, "seconds": secs,
                              "matched": matched, **f, "rate_headers": str(hdrs), "note": note})
